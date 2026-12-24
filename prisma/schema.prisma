@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model KnowledgeEntry {
+  id          String   @id @default(cuid())
+  category    String
+  fieldKey    String
+  fieldLabel  String
+  fieldValue  String
+  confidence  Float    @default(0.95)
+  source      String   @default("manual")
+  resumeId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([fieldKey, resumeId])
+}
+
+model FillRecord {
+  id          String   @id @default(cuid())
+  formUrl     String
+  totalFields Int
+  filledFields Int
+  emptyFields Int
+  duration    Int
+  status      String   @default("success")
+  createdAt   DateTime @default(now())
+  details     Json?
+}
+
+model ResumeFile {
+  id        String   @id @default(cuid())
+  fileName  String
+  fileSize  Int
+  fields    Int      @default(0)
+  parsedAt  DateTime @default(now())
+}
